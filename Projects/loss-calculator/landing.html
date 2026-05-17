@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Коуч по убеждениям в кармане — Телеграм-бот</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #a855f7;
+      --purple-dark: #7c3aed;
+      --pink: #ec4899;
+      --blue: #6366f1;
+      --tg: #229ED9;
+      --bg: #080810;
+      --card: rgba(255,255,255,0.04);
+      --card-border: rgba(168,85,247,0.15);
+      --text: #f0f0f8;
+      --muted: #8888aa;
+      --green: #34d399;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── BG ── */
+    .bg-fixed {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 10%, rgba(124,58,237,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(236,72,153,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(99,102,241,0.06) 0%, transparent 70%);
+    }
+
+    /* ── GRID LINES ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+      background-image:
+        linear-gradient(rgba(168,85,247,1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,1) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    section, header, footer { position: relative; z-index: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(8,8,16,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(168,85,247,0.1);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 15px; color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 0 10px rgba(168,85,247,0.6);
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%,100% { box-shadow: 0 0 8px rgba(168,85,247,0.6); }
+      50%      { box-shadow: 0 0 18px rgba(168,85,247,1); }
+    }
+    .nav-cta {
+      padding: 8px 18px; border-radius: 99px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white; font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: scale(1.03); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 80px 24px 60px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 99px;
+      border: 1px solid rgba(34,158,217,0.3);
+      background: rgba(34,158,217,0.08);
+      color: #60c8f0; font-size: 13px; font-weight: 500;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge svg { width: 16px; height: 16px; }
+
+    .hero h1 {
+      font-size: clamp(32px, 7vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .grad {
+      background: linear-gradient(135deg, #c084fc, #a855f7, #ec4899, #f97316);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradShift 6s ease infinite;
+    }
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hero-sub {
+      max-width: 560px;
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--muted);
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-sub strong { color: var(--text); }
+
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      justify-content: center;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-main {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 32px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white; font-size: 16px; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer;
+      font-family: inherit;
+      animation: ctaPulse 3s ease-in-out infinite;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-main:hover { transform: translateY(-3px) scale(1.02); animation: none; box-shadow: 0 12px 40px rgba(168,85,247,0.5); }
+    @keyframes ctaPulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(168,85,247,0.35); }
+      50%      { box-shadow: 0 4px 40px rgba(168,85,247,0.65), 0 0 60px rgba(236,72,153,0.2); }
+    }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 16px 28px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font-size: 15px; font-weight: 500;
+      text-decoration: none; background: rgba(255,255,255,0.04);
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--purple); background: rgba(168,85,247,0.08); }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 32px;
+      justify-content: center; margin-top: 60px;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 32px; font-weight: 800;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ── PROBLEM ── */
+    .problem {
+      padding: 80px 24px;
+      max-width: 700px; margin: 0 auto;
+      text-align: center;
+    }
+    .section-tag {
+      display: inline-block;
+      padding: 4px 14px; border-radius: 99px;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid rgba(168,85,247,0.25);
+      color: #c084fc; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .problem h2 { font-size: clamp(24px,5vw,38px); font-weight: 800; line-height: 1.25; margin-bottom: 20px; }
+    .problem p  { font-size: 17px; color: var(--muted); line-height: 1.75; }
+
+    .pain-list {
+      display: flex; flex-direction: column; gap: 12px;
+      margin-top: 36px; text-align: left;
+    }
+    .pain-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 20px; border-radius: 14px;
+      background: rgba(236,72,153,0.06);
+      border: 1px solid rgba(236,72,153,0.12);
+    }
+    .pain-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .pain-text { font-size: 15px; color: var(--muted); }
+    .pain-text strong { color: var(--text); }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 80px 24px;
+      max-width: 1080px; margin: 0 auto;
+    }
+    .features-header { text-align: center; margin-bottom: 48px; }
+    .features-header h2 { font-size: clamp(24px,5vw,38px); font-weight: 800; line-height: 1.25; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(168,85,247,0.4);
+      box-shadow: 0 12px 40px rgba(168,85,247,0.12);
+    }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+    }
+    .fi-purple { background: rgba(168,85,247,0.15); }
+    .fi-pink   { background: rgba(236,72,153,0.15); }
+    .fi-blue   { background: rgba(99,102,241,0.15); }
+    .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p  { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+    /* ── HOW IT WORKS ── */
+    .how {
+      padding: 80px 24px;
+      max-width: 680px; margin: 0 auto;
+      text-align: center;
+    }
+    .how h2 { font-size: clamp(24px,5vw,38px); font-weight: 800; margin-bottom: 48px; }
+    .steps { display: flex; flex-direction: column; gap: 0; text-align: left; position: relative; }
+    .steps::before {
+      content: '';
+      position: absolute; left: 22px; top: 28px; bottom: 28px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--purple), var(--pink), transparent);
+    }
+    .step { display: flex; gap: 20px; align-items: flex-start; padding: 20px 0; }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; color: white; position: relative; z-index: 1;
+      box-shadow: 0 0 20px rgba(168,85,247,0.4);
+    }
+    .step-body h4 { font-size: 17px; font-weight: 700; margin-bottom: 6px; padding-top: 10px; }
+    .step-body p  { font-size: 15px; color: var(--muted); }
+
+    /* ── BOT PREVIEW ── */
+    .preview {
+      padding: 40px 24px 80px;
+      max-width: 400px; margin: 0 auto;
+      text-align: center;
+    }
+    .phone {
+      background: #111; border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 32px; padding: 20px 16px; position: relative;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 60px rgba(168,85,247,0.1);
+    }
+    .phone-top {
+      background: #1a1a2e; border-radius: 14px 14px 0 0;
+      padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+      margin: -8px -4px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .phone-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; flex-shrink: 0;
+    }
+    .phone-name { font-size: 14px; font-weight: 600; }
+    .phone-status { font-size: 11px; color: var(--green); margin-top: 1px; }
+
+    .messages { display: flex; flex-direction: column; gap: 10px; }
+    .msg {
+      max-width: 82%; padding: 10px 14px; border-radius: 16px;
+      font-size: 14px; line-height: 1.55; animation: msgIn 0.4s ease both;
+    }
+    .msg-bot {
+      background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.2);
+      color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple));
+      color: white; align-self: flex-end; border-bottom-right-radius: 4px;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg:nth-child(1) { animation-delay: 0.2s; }
+    .msg:nth-child(2) { animation-delay: 0.5s; }
+    .msg:nth-child(3) { animation-delay: 0.8s; }
+    .msg:nth-child(4) { animation-delay: 1.1s; }
+    .msg:nth-child(5) { animation-delay: 1.4s; }
+
+    .typing {
+      display: flex; gap: 4px; padding: 12px 14px;
+      background: rgba(168,85,247,0.1); border-radius: 16px;
+      border-bottom-left-radius: 4px; align-self: flex-start;
+      animation: msgIn 0.4s 1.7s ease both;
+    }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--purple);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%,80%,100% { transform: translateY(0); }
+      40%          { transform: translateY(-6px); }
+    }
+
+    /* ── REVIEWS ── */
+    .reviews {
+      padding: 80px 24px;
+      max-width: 1080px; margin: 0 auto;
+    }
+    .reviews-header { text-align: center; margin-bottom: 48px; }
+    .reviews-header h2 { font-size: clamp(24px,5vw,38px); font-weight: 800; }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .review-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 24px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .review-card:hover { transform: translateY(-4px); border-color: rgba(168,85,247,0.35); }
+    .stars { color: #f59e0b; font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+    .review-text { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; font-style: italic; }
+    .review-text::before { content: '"'; }
+    .review-text::after  { content: '"'; }
+    .reviewer { display: flex; align-items: center; gap: 12px; }
+    .reviewer-ava {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .ava-1 { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .ava-2 { background: linear-gradient(135deg, #6366f1, #a855f7); }
+    .ava-3 { background: linear-gradient(135deg, #f97316, #ec4899); }
+    .reviewer-name { font-size: 14px; font-weight: 600; }
+    .reviewer-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── PRICING ── */
+    .pricing {
+      padding: 80px 24px;
+      max-width: 900px; margin: 0 auto;
+      text-align: center;
+    }
+    .pricing h2 { font-size: clamp(24px,5vw,38px); font-weight: 800; margin-bottom: 12px; }
+    .pricing-sub { color: var(--muted); font-size: 16px; margin-bottom: 48px; }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px; text-align: left;
+    }
+    .plan {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 28px 24px;
+      transition: transform 0.25s;
+    }
+    .plan:hover { transform: translateY(-4px); }
+    .plan.popular {
+      border-color: var(--purple);
+      background: rgba(168,85,247,0.08);
+      position: relative;
+    }
+    .popular-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      padding: 4px 16px; border-radius: 99px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      font-size: 12px; font-weight: 700; color: white; white-space: nowrap;
+    }
+    .plan-name { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    .plan-price { font-size: 36px; font-weight: 900; margin-bottom: 4px; }
+    .plan-price span { font-size: 16px; font-weight: 400; color: var(--muted); }
+    .plan-desc { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .plan-features li { display: flex; gap: 10px; font-size: 14px; align-items: flex-start; }
+    .check { color: var(--green); flex-shrink: 0; margin-top: 2px; }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      padding: 80px 24px 100px;
+      text-align: center;
+    }
+    .cta-box {
+      max-width: 600px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.1));
+      border: 1px solid rgba(168,85,247,0.25);
+      border-radius: 28px; padding: 56px 40px;
+      position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 80%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--pink), transparent);
+    }
+    .cta-box h2 { font-size: clamp(24px,5vw,36px); font-weight: 800; margin-bottom: 14px; }
+    .cta-box p { font-size: 16px; color: var(--muted); margin-bottom: 36px; line-height: 1.7; }
+    .cta-guarantee {
+      margin-top: 20px; font-size: 13px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      text-align: center; font-size: 13px; color: rgba(255,255,255,0.2);
+    }
+    footer a { color: #c084fc; text-decoration: none; }
+
+    /* ── ANIM ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 100px 20px 60px; }
+      .cta-box { padding: 40px 24px; }
+      .btn-main, .btn-ghost { width: 100%; justify-content: center; }
+      .hero-actions { flex-direction: column; }
+      .hero-stats { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-fixed"></div>
+<div class="bg-grid"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-dot"></div>
+    Коуч в кармане
+  </a>
+  <a class="nav-cta" href="https://t.me/begomporaduge" target="_blank">Попробовать →</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    Telegram-бот на базе Claude AI
+  </div>
+
+  <h1>Коуч по убеждениям<br><span class="grad">в твоём кармане</span></h1>
+
+  <p class="hero-sub">
+    Ежедневная поддержка, проработка ограничивающих установок и отслеживание прогресса —
+    <strong>доступно 24/7</strong>, без очередей и дорогих сессий
+  </p>
+
+  <div class="hero-actions">
+    <a class="btn-main" href="https://t.me/begomporaduge" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Начать бесплатно
+    </a>
+    <a class="btn-ghost" href="#how">
+      Как это работает
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Доступность</div></div>
+    <div class="stat"><div class="stat-num">21</div><div class="stat-label">День трансформации</div></div>
+    <div class="stat"><div class="stat-num">×2</div><div class="stat-label">К уровню дохода</div></div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section class="problem reveal">
+  <div class="section-tag">Узнаёшь себя?</div>
+  <h2>Ты знаешь, что стоишь <span class="grad">дороже</span>.<br>Но что-то держит на месте.</h2>
+  <p>Дорогой коуч — раз в месяц. Этого не хватает. Убеждения работают каждый день, и работать с ними нужно тоже каждый день.</p>
+
+  <div class="pain-list">
+    <div class="pain-item">
+      <div class="pain-icon">💸</div>
+      <div class="pain-text"><strong>Занижаешь цену</strong> — боишься отказа, соглашаешься на скидки, хотя хочешь большего</div>
+    </div>
+    <div class="pain-item">
+      <div class="pain-icon">🔄</div>
+      <div class="pain-text"><strong>Застряла на одном уровне</strong> — работаешь больше, а доход не растёт</div>
+    </div>
+    <div class="pain-item">
+      <div class="pain-icon">🎭</div>
+      <div class="pain-text"><strong>Синдром самозванца</strong> — откладываешь повышение цены, ждёшь «подходящего момента»</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features reveal">
+  <div class="features-header">
+    <div class="section-tag">Преимущества</div>
+    <h2>Три причины, почему это работает</h2>
+  </div>
+  <div class="features-grid">
+
+    <div class="feature-card">
+      <div class="feature-icon fi-purple">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <h3>Интерактивный</h3>
+      <p>Живой диалог с AI-коучем вместо скучных уроков. Бот задаёт вопросы, ты отвечаешь — и идёшь глубже к корню убеждения. Не теория, а практика прямо в чате.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon fi-pink">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <h3>Вовлекающий</h3>
+      <p>Ежедневные практики на 15–20 минут, персональные инсайты и напоминания. Бот помнит твой путь и адаптирует практики под твой темп и запрос.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon fi-blue">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <h3>Результативный</h3>
+      <p>Трекинг прогресса, фиксация сдвигов и реальные изменения в мышлении. Участники отмечают первые результаты уже через 7 дней работы с ботом.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how reveal" id="how">
+  <div class="section-tag">Процесс</div>
+  <h2>Как это работает</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Запускаешь бота</h4>
+        <p>Один клик в Telegram — и коуч уже с тобой. Никаких регистраций, приложений и ожиданий.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Проходишь диагностику</h4>
+        <p>Бот задаёт вопросы и определяет твои ключевые паттерны — страх денег, синдром самозванца, страх видимости.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Работаешь каждый день</h4>
+        <p>15–20 минут практики в удобное время. Бот помнит контекст, задаёт глубокие вопросы и даёт конкретные техники.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Видишь результат</h4>
+        <p>Убеждения меняются — и это отражается в действиях: повышаешь чек, перестаёшь давать скидки, выходишь на новый уровень дохода.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOT PREVIEW -->
+<section class="preview reveal">
+  <div class="section-tag" style="margin-bottom:28px">Живой пример</div>
+  <div class="phone">
+    <div class="phone-top">
+      <div class="phone-avatar">В</div>
+      <div>
+        <div class="phone-name">Вера · Коуч-бот</div>
+        <div class="phone-status">● онлайн</div>
+      </div>
+    </div>
+    <div class="messages">
+      <div class="msg msg-bot">Привет! Что сегодня мешает тебе зарабатывать больше — одним словом?</div>
+      <div class="msg msg-user">Страх. Боюсь называть высокую цену.</div>
+      <div class="msg msg-bot">Понимаю. Когда ты называешь цену и чувствуешь страх — что именно происходит внутри? Какая мысль появляется первой?</div>
+      <div class="msg msg-user">Что откажут. Что я прошу слишком много.</div>
+      <div class="msg msg-bot">А откуда это «слишком много»? Чья это оценка изначально — твоя или чья-то ещё?</div>
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews reveal">
+  <div class="reviews-header">
+    <div class="section-tag">Отзывы</div>
+    <h2>Что говорят участники</h2>
+  </div>
+  <div class="reviews-grid">
+
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">Не ожидала, что бот может так глубоко. Думала, будут дежурные аффирмации. Но он реально докапывается до сути. За две недели подняла чек с 3000 до 7500 — и не испытала паники.</div>
+      <div class="reviewer">
+        <div class="reviewer-ava ava-1">АК</div>
+        <div>
+          <div class="reviewer-name">Алина К.</div>
+          <div class="reviewer-role">Коуч, Москва</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">Год откладывала повышение цены. Три недели с ботом — и я наконец написала в соцсетях о новом чеке. Клиенты не ушли. Один даже написал «давно ждал, что ты вырастешь».</div>
+      <div class="reviewer">
+        <div class="reviewer-ava ava-2">МС</div>
+        <div>
+          <div class="reviewer-name">Мария С.</div>
+          <div class="reviewer-role">Дизайнер, Казань</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">Работаю на себя 4 года, всегда думала что «дорого брать стыдно». Бот помог найти, откуда это. Теперь называю цену спокойно. Доход за месяц вырос в 1,7 раза.</div>
+      <div class="reviewer">
+        <div class="reviewer-ava ava-3">ОР</div>
+        <div>
+          <div class="reviewer-name">Ольга Р.</div>
+          <div class="reviewer-role">Фотограф, Санкт-Петербург</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing reveal">
+  <div class="section-tag">Тарифы</div>
+  <h2>Выбери свой формат</h2>
+  <p class="pricing-sub">Первые 3 дня — бесплатно для всех</p>
+  <div class="plans">
+
+    <div class="plan">
+      <div class="plan-name">Базовый</div>
+      <div class="plan-price">500 <span>₽/мес</span></div>
+      <div class="plan-desc">Для старта</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Диалог с коучем 24/7</li>
+        <li><span class="check">✓</span> Ежедневная практика</li>
+        <li><span class="check">✓</span> Диагностика убеждений</li>
+      </ul>
+    </div>
+
+    <div class="plan popular">
+      <div class="popular-badge">Популярный</div>
+      <div class="plan-name">Стандарт</div>
+      <div class="plan-price">900 <span>₽/мес</span></div>
+      <div class="plan-desc">Для системной работы</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Всё из базового</li>
+        <li><span class="check">✓</span> История диалогов</li>
+        <li><span class="check">✓</span> Трекинг прогресса</li>
+        <li><span class="check">✓</span> Еженедельный отчёт</li>
+      </ul>
+    </div>
+
+    <div class="plan">
+      <div class="plan-name">Премиум</div>
+      <div class="plan-price">1500 <span>₽/мес</span></div>
+      <div class="plan-desc">Максимум трансформации</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Всё из стандарта</li>
+        <li><span class="check">✓</span> Персональные практики</li>
+        <li><span class="check">✓</span> Приоритет ответа</li>
+        <li><span class="check">✓</span> Разбор с живым коучем ×1</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <div class="cta-box">
+    <h2>Готова начать<br><span class="grad">трансформацию?</span></h2>
+    <p>Первые 3 дня бесплатно.<br>Никаких карт и обязательств — просто открой бота и начни.</p>
+    <a class="btn-main" href="https://t.me/begomporaduge" target="_blank" style="max-width:320px;margin:0 auto;display:flex;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Открыть бота в Telegram
+    </a>
+    <div class="cta-guarantee">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      3 дня бесплатно · Отмена в любой момент
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Сардана Григорьева · Трансформационный коуч · <a href="https://t.me/begomporaduge" target="_blank">@begomporaduge</a></p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

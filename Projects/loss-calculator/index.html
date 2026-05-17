@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сколько денег ты теряешь из-за ограничений?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7B2D8B;
+      --purple-light: #f3e8f7;
+      --purple-dark: #5a1f68;
+      --burgundy: #8B1A1A;
+      --text: #1a1a2e;
+      --text-secondary: #555570;
+      --bg: #faf9fc;
+      --white: #ffffff;
+      --border: #e2d9f3;
+      --success: #2d8b5a;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      padding-bottom: 40px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      padding: 20px 0 8px;
+    }
+    .progress-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-align: right;
+    }
+    .progress-bar-bg {
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      background: var(--purple);
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 24px rgba(123,45,139,0.08);
+      margin-top: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome screen */
+    .welcome-icon {
+      font-size: 48px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .card h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .card .subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .chip {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Question */
+    .step-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+    .question-label {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .question-hint {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Number input */
+    .number-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-family: 'Inter', sans-serif;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      color: var(--text);
+      background: var(--white);
+      margin-bottom: 24px;
+    }
+    .number-input:focus { border-color: var(--purple); }
+    .number-input::placeholder { color: #c0b8d0; }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 15px;
+      color: var(--text);
+      user-select: none;
+      background: var(--white);
+    }
+    .option:hover { border-color: var(--purple); background: var(--purple-light); }
+    .option.selected {
+      border-color: var(--purple);
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      font-weight: 600;
+    }
+    .option-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .option.selected .option-dot {
+      border-color: var(--purple);
+      background: var(--purple);
+    }
+    .option.selected .option-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--purple);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--purple-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: #c0b8d0; cursor: not-allowed; }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      padding: 8px 0;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s;
+    }
+    .btn-back:hover { color: var(--purple); }
+
+    /* Results */
+    .results-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .results-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .loss-table { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .loss-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .loss-row-label { color: var(--text-secondary); flex: 1; }
+    .loss-row-amount { font-weight: 700; color: var(--burgundy); white-space: nowrap; }
+
+    .total-box {
+      background: var(--purple);
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .total-box .total-label { font-size: 14px; opacity: 0.85; margin-bottom: 6px; }
+    .total-box .total-amount { font-size: 32px; font-weight: 800; line-height: 1.1; }
+    .total-box .total-sub { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+
+    .disclaimer {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--purple-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Email form */
+    .email-section { border-top: 1px solid var(--border); padding-top: 24px; }
+    .email-section h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .email-section p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+
+    .form-field { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      color: var(--text);
+      background: var(--white);
+    }
+    .form-input:focus { border-color: var(--purple); }
+    .form-input::placeholder { color: #c0b8d0; }
+    .optional-tag { font-weight: 400; color: #aaa; }
+
+    /* Thank you */
+    .thankyou {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .thankyou .ty-icon { font-size: 56px; margin-bottom: 16px; }
+    .thankyou h2 { font-size: 22px; font-weight: 800; margin-bottom: 12px; color: var(--success); }
+    .thankyou p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+
+    @media (max-width: 400px) {
+      .card { padding: 24px 18px; }
+      .card h1 { font-size: 19px; }
+      .total-box .total-amount { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const WEBHOOK_URL = '';
+
+const state = {
+  step: 0,
+  avgCheck: '',
+  clientsPerMonth: '',
+  discountRate: null,
+  underchargeRate: null,
+  freeHours: null,
+  delayMonths: null,
+  desiredIncrease: null,
+  toxicClients: null,
+  impostorMonths: null,
+  name: '',
+  email: '',
+  telegram: '',
+  submitted: false,
+};
+
+const STEPS = [
+  'welcome',
+  'avgCheck',
+  'clientsPerMonth',
+  'discountRate',
+  'underchargeRate',
+  'freeHours',
+  'delayMonths',
+  'desiredIncrease',
+  'toxicClients',
+  'impostorMonths',
+  'results',
+];
+
+function formatMoney(n) {
+  if (!n || isNaN(n)) return '0 руб';
+  return Math.round(n).toLocaleString('ru-RU') + ' руб';
+}
+
+function calcLosses() {
+  const avgCheck = parseFloat(state.avgCheck) || 0;
+  const clientsPerMonth = parseFloat(state.clientsPerMonth) || 0;
+  const monthlyIncome = avgCheck * clientsPerMonth;
+  const hourlyRate = avgCheck / 5;
+
+  const discountLoss    = avgCheck * (state.discountRate || 0) * clientsPerMonth * 12;
+  const underchargeLoss = avgCheck * (state.underchargeRate || 0) * clientsPerMonth * 12;
+  const freeLoss        = hourlyRate * (state.freeHours || 0) * 12;
+  const delayLoss       = avgCheck * (state.desiredIncrease || 0) * clientsPerMonth * (state.delayMonths || 0);
+  const toxicLoss       = hourlyRate * (state.toxicClients || 0) * 2 * 12;
+  const impostorLoss    = monthlyIncome * 0.3 * (state.impostorMonths || 0);
+  const totalLoss       = discountLoss + underchargeLoss + freeLoss + delayLoss + toxicLoss + impostorLoss;
+
+  return { discountLoss, underchargeLoss, freeLoss, delayLoss, toxicLoss, impostorLoss, totalLoss };
+}
+
+function getStepIndex() {
+  let steps = [...STEPS];
+  if (state.delayMonths === 0) {
+    steps = steps.filter(s => s !== 'desiredIncrease');
+  }
+  return steps;
+}
+
+function getCurrentSteps() {
+  return getStepIndex();
+}
+
+function getQuestionNumber(stepName) {
+  const questionSteps = ['discountRate','underchargeRate','freeHours','delayMonths','desiredIncrease','toxicClients','impostorMonths'];
+  const idx = questionSteps.indexOf(stepName);
+  return idx + 1;
+}
+
+function totalQuestions() {
+  const steps = getCurrentSteps();
+  return steps.filter(s => ['discountRate','underchargeRate','freeHours','delayMonths','desiredIncrease','toxicClients','impostorMonths'].includes(s)).length;
+}
+
+function progressPercent() {
+  const steps = getCurrentSteps();
+  const idx = steps.indexOf(STEPS[state.step] || state.currentStep);
+  if (state.step === 0) return 0;
+  const total = steps.length - 1;
+  return Math.round((idx / total) * 100);
+}
+
+function navigate(stepName) {
+  const steps = getCurrentSteps();
+  const idx = steps.indexOf(stepName);
+  if (idx !== -1) state.step = STEPS.indexOf(stepName) >= 0 ? STEPS.indexOf(stepName) : state.step;
+  state.currentStep = stepName;
+  render();
+}
+
+function goNext() {
+  const steps = getCurrentSteps();
+  const current = state.currentStep || steps[0];
+  const idx = steps.indexOf(current);
+  if (idx < steps.length - 1) {
+    state.currentStep = steps[idx + 1];
+  }
+  render();
+}
+
+function goBack() {
+  const steps = getCurrentSteps();
+  const current = state.currentStep || steps[0];
+  const idx = steps.indexOf(current);
+  if (idx > 0) {
+    state.currentStep = steps[idx - 1];
+  }
+  render();
+}
+
+function selectOption(key, value) {
+  state[key] = value;
+  render();
+  setTimeout(goNext, 300);
+}
+
+function renderProgressBar() {
+  const steps = getCurrentSteps();
+  const current = state.currentStep || steps[0];
+  if (current === 'welcome') return '';
+  const idx = steps.indexOf(current);
+  const pct = Math.round((idx / (steps.length - 1)) * 100);
+  const isQuestion = ['discountRate','underchargeRate','freeHours','delayMonths','desiredIncrease','toxicClients','impostorMonths'].includes(current);
+  const qNum = isQuestion ? getQuestionNumber(current) : '';
+  const qTotal = totalQuestions();
+  const label = isQuestion ? `Вопрос ${qNum} из ${qTotal}` : current === 'avgCheck' ? 'Шаг 1 из 2' : current === 'clientsPerMonth' ? 'Шаг 2 из 2' : current === 'results' ? 'Результаты' : '';
+
+  return `
+    <div class="progress-wrap">
+      <div class="progress-label">${label}</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+}
+
+function renderWelcome() {
+  return `
+    <div class="card">
+      <div class="welcome-icon">💸</div>
+      <h1>Узнай, сколько денег ты теряешь каждый год из-за убеждений</h1>
+      <p class="subtitle">Переводим абстрактные блоки в конкретные цифры.<br>Без воды — только твои деньги.</p>
+      <div class="chips">
+        <span class="chip">7 вопросов</span>
+        <span class="chip">2 минуты</span>
+        <span class="chip">Реальная цифра в рублях</span>
+      </div>
+      <button class="btn-primary" onclick="goNext()">Начать расчёт →</button>
+    </div>`;
+}
+
+function renderNumberInput(key, label, placeholder, hint) {
+  const val = state[key];
+  const valid = val && parseFloat(val) > 0;
+  return `
+    <div class="card">
+      <div class="step-tag">Базовые данные</div>
+      <div class="question-label">${label}</div>
+      ${hint ? `<div class="question-hint">${hint}</div>` : ''}
+      <input
+        class="number-input"
+        type="number"
+        inputmode="numeric"
+        placeholder="${placeholder}"
+        value="${val}"
+        oninput="state['${key}']=this.value;document.getElementById('next-btn-${key}').disabled=!(parseFloat(this.value)>0)"
+        onkeydown="if(event.key==='Enter'&&parseFloat(this.value)>0)goNext()"
+        autofocus
+      />
+      <button id="next-btn-${key}" class="btn-primary" onclick="goNext()" ${valid ? '' : 'disabled'}>Далее →</button>
+      <button class="btn-back" onclick="goBack()">← Назад</button>
+    </div>`;
+}
+
+function renderOptions(key, label, hint, options) {
+  const selected = state[key];
+  const optionsHtml = options.map(o => `
+    <div class="option ${selected === o.value ? 'selected' : ''}" onclick="selectOption('${key}', ${o.value})">
+      <div class="option-dot"></div>
+      <span>${o.label}</span>
+    </div>
+  `).join('');
+  return `
+    <div class="card">
+      <div class="step-tag">Вопрос ${getQuestionNumber(key)} из ${totalQuestions()}</div>
+      <div class="question-label">${label}</div>
+      ${hint ? `<div class="question-hint">${hint}</div>` : ''}
+      <div class="options">${optionsHtml}</div>
+      <button class="btn-back" onclick="goBack()">← Назад</button>
+    </div>`;
+}
+
+function renderResults() {
+  const { discountLoss, underchargeLoss, freeLoss, delayLoss, toxicLoss, impostorLoss, totalLoss } = calcLosses();
+
+  const rows = [
+    { label: '💸 Скидки из страха', value: discountLoss },
+    { label: '💸 Заниженный чек', value: underchargeLoss },
+    { label: '💸 Бесплатная работа', value: freeLoss },
+    { label: '💸 Откладывание повышения цены', value: delayLoss },
+    { label: '💸 Токсичные клиенты', value: toxicLoss },
+    { label: '💸 Синдром самозванца', value: impostorLoss },
+  ].filter(r => r.value > 0);
+
+  const rowsHtml = rows.map(r => `
+    <div class="loss-row">
+      <span class="loss-row-label">${r.label}</span>
+      <span class="loss-row-amount">${formatMoney(r.value)}</span>
+    </div>`).join('');
+
+  const emailForm = state.submitted ? `
+    <div class="thankyou">
+      <div class="ty-icon">✅</div>
+      <h2>Готово!</h2>
+      <p>Проверь почту — там твои результаты и план первых шагов.<br><br>Если не видишь письмо — загляни в папку «Спам».</p>
+    </div>` : `
+    <div class="email-section">
+      <h3>Получи результаты на почту</h3>
+      <p>+ план как вернуть эти деньги за 21 день</p>
+      <div class="form-field">
+        <label class="form-label">Имя</label>
+        <input class="form-input" type="text" placeholder="Твоё имя" value="${state.name}" oninput="state.name=this.value" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="example@mail.ru" value="${state.email}" oninput="state.email=this.value" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Telegram <span class="optional-tag">(необязательно)</span></label>
+        <input class="form-input" type="text" placeholder="@username" value="${state.telegram}" oninput="state.telegram=this.value" />
+      </div>
+      <button class="btn-primary" onclick="submitForm()" id="submit-btn">Получить мой план →</button>
+    </div>`;
+
+  return `
+    <div class="card">
+      <div class="results-header">
+        <h2>Твои потери из-за убеждений:</h2>
+      </div>
+      <div class="loss-table">${rowsHtml}</div>
+      <div class="total-box">
+        <div class="total-label">ИТОГО за год</div>
+        <div class="total-amount">${formatMoney(totalLoss)}</div>
+        <div class="total-sub">это деньги, которые ты уже могла бы зарабатывать</div>
+      </div>
+      <div class="disclaimer">
+        Даже если цифры кажутся небольшими — это только то, что ты смогла признать сегодня. Реальные потери обычно в 2–3 раза больше.
+      </div>
+      ${emailForm}
+    </div>
+    <button class="btn-back" style="margin-top:8px" onclick="goBack()">← Изменить ответы</button>`;
+}
+
+async function submitForm() {
+  if (!state.name.trim() || !state.email.trim()) {
+    alert('Пожалуйста, заполни имя и email');
+    return;
+  }
+  const btn = document.getElementById('submit-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Отправляем...'; }
+
+  const losses = calcLosses();
+  const payload = {
+    name: state.name,
+    email: state.email,
+    telegram: state.telegram,
+    avgCheck: state.avgCheck,
+    clientsPerMonth: state.clientsPerMonth,
+    totalLoss: Math.round(losses.totalLoss),
+    breakdown: {
+      discountLoss: Math.round(losses.discountLoss),
+      underchargeLoss: Math.round(losses.underchargeLoss),
+      freeLoss: Math.round(losses.freeLoss),
+      delayLoss: Math.round(losses.delayLoss),
+      toxicLoss: Math.round(losses.toxicLoss),
+      impostorLoss: Math.round(losses.impostorLoss),
+    }
+  };
+
+  try {
+    if (WEBHOOK_URL) {
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    }
+  } catch(e) {
+    console.error('Webhook error:', e);
+  }
+
+  state.submitted = true;
+  render();
+}
+
+function render() {
+  const steps = getCurrentSteps();
+  if (!state.currentStep) state.currentStep = steps[0];
+
+  const current = state.currentStep;
+  let content = '';
+  const progressBar = renderProgressBar();
+
+  switch(current) {
+    case 'welcome':
+      content = renderWelcome();
+      break;
+    case 'avgCheck':
+      content = renderNumberInput('avgCheck', 'Твой средний чек с одного клиента (в рублях)', 'например, 5000', null);
+      break;
+    case 'clientsPerMonth':
+      content = renderNumberInput('clientsPerMonth', 'Сколько клиентов у тебя в месяц?', 'например, 8', null);
+      break;
+    case 'discountRate':
+      content = renderOptions('discountRate', 'Как часто ты даёшь скидку, когда клиент просит?', null, [
+        { label: 'Почти всегда', value: 0.25 },
+        { label: 'Иногда (каждый 2–3 клиент)', value: 0.15 },
+        { label: 'Редко', value: 0.05 },
+        { label: 'Никогда', value: 0 },
+      ]);
+      break;
+    case 'underchargeRate':
+      content = renderOptions('underchargeRate', 'Ты называешь цену ниже, чем хочешь, боясь отказа?', null, [
+        { label: 'Да, занижаю на 10–20%', value: 0.15 },
+        { label: 'Да, занижаю на 30–50%', value: 0.40 },
+        { label: 'Да, занижаю больше чем вдвое', value: 0.60 },
+        { label: 'Нет, называю честную цену', value: 0 },
+      ]);
+      break;
+    case 'freeHours':
+      content = renderOptions('freeHours', 'Сколько часов в месяц ты работаешь бесплатно?', "консультации друзьям, «небольшие правки», помощь «для отзыва»", [
+        { label: '0–2 часа', value: 1 },
+        { label: '3–5 часов', value: 4 },
+        { label: '6–10 часов', value: 8 },
+        { label: 'Больше 10 часов', value: 12 },
+      ]);
+      break;
+    case 'delayMonths':
+      content = renderOptions('delayMonths', 'Сколько месяцев ты уже думаешь поднять цену, но не поднимаешь?', null, [
+        { label: 'Меньше 3 месяцев', value: 2 },
+        { label: '3–6 месяцев', value: 4 },
+        { label: 'Полгода – год', value: 8 },
+        { label: 'Больше года', value: 14 },
+        { label: 'Я не думаю о повышении цены', value: 0 },
+      ]);
+      break;
+    case 'desiredIncrease':
+      content = renderOptions('desiredIncrease', 'На сколько хочешь поднять цену?', null, [
+        { label: 'На 20–30%', value: 0.25 },
+        { label: 'На 50%', value: 0.50 },
+        { label: 'В 2 раза', value: 1.00 },
+        { label: 'Ещё не знаю', value: 0.30 },
+      ]);
+      break;
+    case 'toxicClients':
+      content = renderOptions('toxicClients', 'Есть ли клиенты, которых ты терпишь, хотя хочется отказать?', null, [
+        { label: 'Да, 1–2 таких клиента', value: 1.5 },
+        { label: 'Да, больше двух', value: 3 },
+        { label: 'Нет', value: 0 },
+      ]);
+      break;
+    case 'impostorMonths':
+      content = renderOptions('impostorMonths', "Ты откладываешь запуск продукта или повышение цены, потому что «ещё не готова»?", null, [
+        { label: 'Да, откладываю уже больше 3 месяцев', value: 4 },
+        { label: 'Да, откладываю меньше 3 месяцев', value: 2 },
+        { label: 'Нет', value: 0 },
+      ]);
+      break;
+    case 'results':
+      content = renderResults();
+      break;
+    default:
+      content = renderWelcome();
+  }
+
+  document.getElementById('app').innerHTML = progressBar + content;
+}
+
+render();
+</script>
+</body>
+</html>
